@@ -1,0 +1,916 @@
+{
+  "name": "SBB-Normalizer-1",
+  "nodes": [
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"receivedAt\": \"={{$now}}\",\n  \"normalizedData\": {\n    \"firstName\": \"{{ $json.firstName }}\",\n    \"lastName\": \"{{ $json.lastName }}\",\n    \"email\": \"{{ $json.email }}\",\n    \"phone\": \"{{ $json.phone }}\",\n    \"company\": \"{{ $json.company }}\",\n    \"state\": \"{{ $json.state }}\"\n  }\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "66c45c80-49e6-42c0-9c09-d9436b103b81",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "735baef7-6cef-493b-9ef0-e8aeeb30c3a6",
+        "options": {
+          "rawBody": "={ \"ok\": true, \"receivedAt\": \"={{$now}}\" }\n"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        368
+      ],
+      "id": "3133732f-0700-4ef7-8be1-4ae870fca3c5",
+      "name": "Webhook - Receive lead",
+      "webhookId": "735baef7-6cef-493b-9ef0-e8aeeb30c3a6",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU",
+          "mode": "list",
+          "cachedResultName": "Small Business Bundle",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CRM_Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "=email"
+            },
+            {
+              "lookupColumn": "={{ ($json.email ?? '').toString().trim() }}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        272
+      ],
+      "id": "40264962-5933-4f66-8add-c173e677b00a",
+      "name": "GS: consolidate_by_email",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU",
+          "mode": "list",
+          "cachedResultName": "Small Business Bundle",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CRM_Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "phone",
+              "lookupValue": "=phone"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        464
+      ],
+      "id": "dc486f61-8625-4659-8acb-3c024ccea2f0",
+      "name": "GS: consolidate_by_phone",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU",
+          "mode": "list",
+          "cachedResultName": "Small Business Bundle",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CRM_Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "=",
+            "createdAt": "=",
+            "clientId": "={{ $('FN_assess_from_ANF').item.json.clientId }}",
+            "channel": "={{ $('FN_assess_from_ANF').item.json.channel }}",
+            "source": "={{ $('FN_assess_from_ANF').item.json.source }}",
+            "firstName": "={{ $('FN_assess_from_ANF').item.json.firstName }}",
+            "lastName": "={{ $('FN_assess_from_ANF').item.json.lastName }}",
+            "email": "={{ $('FN_assess_from_ANF').item.json.email }}",
+            "phone": "={{ $('FN_assess_from_ANF').item.json.phone }}",
+            "city": "={{ $('FN_assess_from_ANF').item.json.city }}",
+            "state": "={{ $('FN_assess_from_ANF').item.json.state }}",
+            "company": "={{ $('FN_assess_from_ANF').item.json.company }}",
+            "tz": "={{ $('FN_assess_from_ANF').item.json.tz }}",
+            "websiteUrl": "={{ $('FN_assess_from_ANF').item.json.websiteUrl }}",
+            "tags": "=={{ Array.isArray($json.tags) ? $json.tags.join(',') : $json.tags || '' }}",
+            "message": "={{ $('FN_assess_from_ANF').item.json.message }}",
+            "score": "={{ $('FN_assess_from_ANF').item.json.score }}",
+            "owner": "=",
+            "respondedVia": "={{ $('FN_assess_from_ANF').item.json.channel }}",
+            "lastTouch": "=",
+            "stage": "={{ $('FN_assess_from_ANF').item.json.stage }}",
+            "respondedAt": "=={{ $now }}",
+            "notes": "=",
+            "meetingLink": "="
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clientId",
+              "displayName": "clientId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastName",
+              "displayName": "lastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tz",
+              "displayName": "tz",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "websiteUrl",
+              "displayName": "websiteUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tags",
+              "displayName": "tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastTouch",
+              "displayName": "lastTouch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "respondedVia",
+              "displayName": "respondedVia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "respondedAt",
+              "displayName": "respondedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "meetingLink",
+              "displayName": "meetingLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        368
+      ],
+      "id": "df2dcf11-9f54-445e-bcb2-9a646a7b05a9",
+      "name": "GS: Append_lead",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = { ...$json };\ndelete lead.__cfg;\nreturn [lead];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        368
+      ],
+      "id": "3a07ee41-2151-4ac7-918f-a35ef99b665b",
+      "name": "FN: strip_temp",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8ddf5663-dca2-476b-98f3-f14760a6424e",
+              "leftValue": "={{ $json.anfFound }}\n",
+              "rightValue": 0,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        368
+      ],
+      "id": "ca428121-f450-4d25-8b19-9cb559f8630b",
+      "name": "If: [ANF] Found",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://connorcareyai.app.n8n.cloud/webhook/responder",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "clientId",
+              "value": "={{ $json.clientId }}"
+            },
+            {
+              "name": "id",
+              "value": "={{ $('FN_assess_from_ANF').item.json.id }}"
+            },
+            {
+              "name": "channel",
+              "value": "={{ $json.channel }}"
+            },
+            {
+              "name": "source",
+              "value": "={{ $json.source }}"
+            },
+            {
+              "name": "firstName",
+              "value": "={{ $json.firstName }}"
+            },
+            {
+              "name": "lastName",
+              "value": "={{ $json.lastName }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2688,
+        368
+      ],
+      "id": "344694ad-2e62-46e2-966c-a0325610c201",
+      "name": "HTTP: Send {Responder}",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $json.body ?? $json;             // works for Webhook or Execute-Workflow\nconst headers = $json.headers ?? {};\nconst ua = (headers['user-agent'] || headers['User-Agent'] || '').toLowerCase();\n\nconst pick = (keys, def = '') => {\n  for (const k of keys) {\n    const v = src?.[k];\n    if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();\n  }\n  return def;\n};\n\n// infer source/channel if not provided\nconst inferredSource = ua.includes('tally') ? 'tally'\n                    : ua.includes('slack')  ? 'slack'\n                    : ua ? 'http' : 'unknown';\n\nconst clientId   = pick(['clientId'], 'smithvideo');\nconst channel    = pick(['channel'],  'web');          // default web\nconst source     = pick(['source'],   inferredSource); // infer from UA\n\nconst firstName  = pick(['firstName','first_name']);\nconst lastName   = pick(['lastName','last_name']);\nconst email      = pick(['email','emailAddress','email_address']);\nconst phoneRaw   = pick(['phone','phoneNumber','phone_number']);\nconst phone      = (phoneRaw || '').replace(/\\D/g, '');\n\nconst message    = pick(['message','notes','comments','subject']); // capture subject if that’s what you get\nconst city       = pick(['city']);\nconst state      = pick(['state','region']);\nconst company    = pick(['company','organization']);\nconst websiteUrl = pick(['websiteUrl','website_url','website','url']);\n\nconst leadId = (email ? email.toLowerCase() : '') + '|' + (phone || '');\nconst id = $input.first().json.body.id\nreturn {\n  json: {\n    clientId, channel, source,\n    firstName, lastName, email, phone,\n    message, city, state, company, websiteUrl,\n    leadId, id,\n    processed: true,\n    timestamp: new Date().toISOString(),\n    validation: {\n      hasEmail: Boolean(email),\n      hasPhone: Boolean(phone),\n      hasName: Boolean(firstName || lastName),\n      isComplete: Boolean(email && (firstName || lastName)),\n    },\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        368
+      ],
+      "id": "b1b6f97b-7531-4ef8-8eb7-e0c869b07bee",
+      "name": "FN: Standardize + ID",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Summarize the lookup result into one item\nconst rows = $input.all();      // all rows from the lookup\nconst row  = rows[0]?.json ?? null;   // first match, if any\n\nreturn [{\n  json: {\n    anfFound: Boolean(row),\n    anfCount: rows.length,\n    anfRow: row,        // keep the first row (entire JSON)\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        304
+      ],
+      "id": "f3e411eb-7490-4fa4-a3af-db9aa38d53c6",
+      "name": "FN_mark_anf_found",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU",
+          "mode": "list",
+          "cachedResultName": "Small Business Bundle",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1827124077,
+          "mode": "list",
+          "cachedResultName": "Any_Niche_Framework",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit#gid=1827124077"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "clientId",
+              "lookupValue": "={{ $json.clientId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        304
+      ],
+      "id": "0a04cfc9-74bc-4f06-9aa2-7f8c2844c251",
+      "name": "GS_Lookup_ANF",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the current input data\nconst inputItems = $input.all();\nconst results = [];\n\nfor (const item of inputItems) {\n  // Get the lead data from current input\n  const lead = { ...item.json }; // Copy the current item's data\n  \n  // TZ preference (you may need to get config from elsewhere or hardcode)\n  lead.tz = lead.tz || 'America/Phoenix';\n  \n  // Scoring logic\n  const text = (lead.message || '').toLowerCase();\n  \n  // You'll need to either hardcode these keywords or get them from a previous node\n  const keywords = [\n    'quote', 'estimate', 'price', 'cost', 'urgent', 'asap', \n    'today', 'now', 'immediately', 'help', 'emergency'\n  ];\n  \n  let score = 0;\n  \n  // Channel scoring\n  if (lead.channel === 'web') score += 10;\n  if (lead.phone) score += 10;\n  \n  // Keyword scoring\n  for (const kw of keywords) {\n    if (kw && text.includes(kw)) score += 8;\n  }\n  \n  // Urgency terms\n  if (/(today|asap|urgent|quote|now|immediately|right away)/.test(text)) {\n    score += 12;\n  }\n  \n  // Duplicate penalty (if you have tags)\n  if (Array.isArray(lead.tags) && lead.tags.includes('duplicate')) {\n    score -= 20;\n  }\n  \n  // Set final score and stage\n  lead.score = score;\n  lead.stage = score >= 40 ? 'Qualified' : 'New';\n  \n  // Add any other fields you need\n  lead.myNewField = 1;\n  \n  results.push({ json: lead });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        224
+      ],
+      "id": "bca6223f-dfee-42ae-a824-9beb509efa55",
+      "name": "FN_assess_from_ANF",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $json;\nreturn {\n  json: {\n    ...a,\n    canonicalId: a.leadId,\n    anfFound: false,\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        512
+      ],
+      "id": "a2dcdf32-944d-4397-bbbd-50d82298d939",
+      "name": "FN_Assess_defaults",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "clashHandling": {
+            "values": {
+              "resolveClash": "addSuffix"
+            }
+          },
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        896,
+        368
+      ],
+      "id": "7b09cfb5-5be6-4dd7-ac1a-f25310671201",
+      "name": "Merge_StandardID_and_anf",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1792,
+        368
+      ],
+      "id": "7c3a45a1-694d-4bb0-883c-37c8cb5ee0f3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        368
+      ],
+      "id": "794a94e4-6c6b-45af-b41e-2874d690bf72",
+      "name": "No Operation, do nothing2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// FN_ScoreLead\n// Detect duplicates + assign score\n\nreturn items.map(item => {\n  let lead = item.json;\n\n  // --- Duplicate Detection (simplified example) ---\n  lead.isDuplicate = false;\n  if (lead.existingMatchByEmail || lead.existingMatchByPhone) {\n    lead.isDuplicate = true;\n  }\n\n  // --- Scoring ---\n  let score = 0;\n  if (lead.email) score += 20;\n  if (lead.phone) score += 20;\n  if (lead.isDuplicate) score -= 30;\n  if (lead.source && lead.source !== 'unknown') score += 10;\n\n  lead.score = score;\n\n  return { json: lead };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        368
+      ],
+      "id": "70c2e8cf-a05e-4212-b5e9-3fa69608ad51",
+      "name": "FN_Score_lead",
+      "retryOnFail": true
+    }
+  ],
+  "connections": {
+    "Webhook - Receive lead": {
+      "main": [
+        [
+          {
+            "node": "FN: Standardize + ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: consolidate_by_email": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: consolidate_by_phone": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "GS: Append_lead": {
+      "main": [
+        [
+          {
+            "node": "FN: strip_temp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FN: strip_temp": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Send {Responder}",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: [ANF] Found": {
+      "main": [
+        [
+          {
+            "node": "FN_assess_from_ANF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "FN_Assess_defaults",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Send {Responder}": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FN: Standardize + ID": {
+      "main": [
+        [
+          {
+            "node": "GS_Lookup_ANF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge_StandardID_and_anf",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "FN_mark_anf_found": {
+      "main": [
+        [
+          {
+            "node": "Merge_StandardID_and_anf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_Lookup_ANF": {
+      "main": [
+        [
+          {
+            "node": "FN_mark_anf_found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FN_assess_from_ANF": {
+      "main": [
+        [
+          {
+            "node": "GS: consolidate_by_email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GS: consolidate_by_phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FN_Assess_defaults": {
+      "main": [
+        [
+          {
+            "node": "GS: consolidate_by_email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GS: consolidate_by_phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge_StandardID_and_anf": {
+      "main": [
+        [
+          {
+            "node": "If: [ANF] Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "FN_Score_lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FN_Score_lead": {
+      "main": [
+        [
+          {
+            "node": "GS: Append_lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "pinData": {
+    "Webhook - Receive lead": [
+      {
+        "json": {
+          "headers": {
+            "host": "connorcareyai.app.n8n.cloud",
+            "user-agent": "axios/1.8.3",
+            "content-length": "270",
+            "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "98.67.233.200",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "DE",
+            "cf-ray": "973825701296693d-FRA",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "98.67.233.200, 162.158.87.218",
+            "x-forwarded-host": "connorcareyai.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-14-5654dfbc89-xbgh4",
+            "x-is-trusted": "yes",
+            "x-real-ip": "98.67.233.200"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "clientId": "1041",
+            "channel": "web",
+            "source": "Tally",
+            "firstName": "E",
+            "lastName": "C",
+            "email": "YOUR_EMAIL@proton.me",
+            "phone": "9705202420",
+            "message": "I'm asking for help",
+            "city": "Tempe",
+            "state": "AZ",
+            "company": "Test1",
+            "websiteUrl": "n/a",
+            "id": "1041|EC|Test1|Tally Webhooks"
+          },
+          "webhookUrl": "https://connorcareyai.app.n8n.cloud/webhook/normalize",
+          "executionMode": "production"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "name": "SBB-Intake_Tally_1",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "httpMethod": [
+          "POST"
+        ],
+        "path": "intake/tally",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bc5f0bc2-4140-460d-9317-aa020ae20f46",
+      "name": "Intake : Tally",
+      "webhookId": "26075771-4ccb-4202-8abc-fa05cd8dad05",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a041638-9bc9-458b-97d4-52409a43310a",
+              "name": "firstName",
+              "value": "={{ $json.body.data.fields[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "180d1995-2ca4-436d-995a-c4835efdf8bf",
+              "name": "lastName",
+              "value": "={{ $json.body.data.fields[1].value }}",
+              "type": "string"
+            },
+            {
+              "id": "98122932-1ec0-4b95-8c91-0d4b9fecd2df",
+              "name": "email",
+              "value": "={{ $json.body.data.fields[2].value }}",
+              "type": "string"
+            },
+            {
+              "id": "f417c6f6-b3cf-4619-a1fc-5d62fd37a966",
+              "name": "phone",
+              "value": "={{ $json.body.data.fields[3].value }}",
+              "type": "string"
+            },
+            {
+              "id": "f5b0c575-d463-466d-9e63-e4a9d2659238",
+              "name": "city",
+              "value": "={{ $json.body.data.fields[4].value }}",
+              "type": "string"
+            },
+            {
+              "id": "45285887-ccce-468b-bee5-fd451cd80af6",
+              "name": "state",
+              "value": "={{ $json.body.data.fields[5].value }}",
+              "type": "string"
+            },
+            {
+              "id": "4d5d75ca-389c-4449-bd85-ddceee3bc287",
+              "name": "company",
+              "value": "={{ $json.body.data.fields[6].value }}",
+              "type": "string"
+            },
+            {
+              "id": "87fc9baa-9a22-4846-a4f1-f6fd575697fe",
+              "name": "websiteUrl",
+              "value": "={{ $json.body.data.fields[7].value }}",
+              "type": "string"
+            },
+            {
+              "id": "0a0d49b4-882c-4716-a1de-3c3dbc9bb29a",
+              "name": "message",
+              "value": "={{ $json.body.data.fields[8].value }}",
+              "type": "string"
+            },
+            {
+              "id": "90f320d5-9457-4649-ad99-ffa41645532b",
+              "name": "source",
+              "value": "Tally",
+              "type": "string"
+            },
+            {
+              "id": "85ef764e-f31a-45f6-90ea-75f7b2f56a09",
+              "name": "channel",
+              "value": "web",
+              "type": "string"
+            },
+            {
+              "id": "f273b346-d138-4dc7-9728-8cd373000989",
+              "name": "id",
+              "value": "={{ $json.body.data.fields[2].value }}|{{ $json.body.data.fields[0].value }}{{ $json.body.data.fields[1].value }}|{{ $json.body.data.fields[7].value }}|{{ $json.headers['user-agent'] }}|{{ $json.body.data.createdAt }}",
+              "type": "string"
+            },
+            {
+              "id": "05a1fcd8-17f6-4d5e-bdbf-c8ab89ee4a8c",
+              "name": "industry",
+              "value": "={{ $json.body.data.fields[10].options[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "953b597c-7613-4815-b812-f93eac94fb12",
+      "name": "Edit Fields",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://connorcareyai.app.n8n.cloud/webhook/normalize",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "={{ $json.headers['content-type'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "clientId",
+              "value": "={{ $json.clientId }}"
+            },
+            {
+              "name": "channel",
+              "value": "=web"
+            },
+            {
+              "name": "source",
+              "value": "=Tally"
+            },
+            {
+              "name": "firstName",
+              "value": "={{ $json.body.data.fields[0].value }}"
+            },
+            {
+              "name": "lastName",
+              "value": "={{ $json.body.data.fields[1].value }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.body.data.fields[2].value }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.phone }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.message }}"
+            },
+            {
+              "name": "city",
+              "value": "={{ $json.city }}"
+            },
+            {
+              "name": "state",
+              "value": "={{ $json.state }}"
+            },
+            {
+              "name": "company",
+              "value": "={{ $json.company }}"
+            },
+            {
+              "name": "websiteUrl",
+              "value": "={{ $json.websiteUrl }}"
+            },
+            {
+              "name": "id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "Industry",
+              "value": "={{ $json.industry }}"
+            },
+            {
+              "name": "createdAt",
+              "value": "={{ $json.body.createdAt }}"
+            }
+          ]
+        },
+        "options": {
+          "lowercaseHeaders": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e4945990-0f8a-4c1f-b809-64092d0d9ea9",
+      "name": "HTTP: Send_to_normalize",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $json }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        224
+      ],
+      "id": "59cdd714-a7c7-4b6c-88e1-5c39c15052d4",
+      "name": "Code",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        224,
+        224
+      ],
+      "id": "0e855c0c-52ff-4eeb-8d5f-abad39a09bcd",
+      "name": "No Operation, do nothing",
+      "alwaysOutputData": true,
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Intake : Tally": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Send_to_normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "pinData": {
+    "Intake : Tally": [
+      {
+        "json": {
+          "headers": {
+            "host": "connorcareyai.app.n8n.cloud",
+            "user-agent": "Tally Webhooks",
+            "content-length": "1478",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, br",
+            "baggage": "sentry-environment=production,sentry-release=b544909979a6b98d4820aab2dd1e8e6f3513ae5d,sentry-public_key=6af4b6673f1648edaa8fef3f2ca43405,sentry-trace_id=bc2d2a5ec6643455718ef6175927c9dd,sentry-org_id=407628,sentry-sampled=false,sentry-sample_rand=0.8431085345744012,sentry-sample_rate=0.01",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.96.62.159",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "BE",
+            "cf-ray": "98c38d024361d094-LHR",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "sentry-trace": "bc2d2a5ec6643455718ef6175927c9dd-0fb44c54dc33bad8-0",
+            "tally-signature": "RjaF7g6DMUkufA/EvjqYOEaDgV5Gl1HQuTTvQZGToc0=",
+            "x-forwarded-for": "34.96.62.159, 172.69.224.213",
+            "x-forwarded-host": "connorcareyai.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-14-5654dfbc89-pkd5r",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.96.62.159"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "eventId": "c5dd9c91-cec8-4175-b6bb-a9beb240609d",
+            "eventType": "FORM_RESPONSE",
+            "createdAt": "2025-10-10T04:39:15.877Z",
+            "data": {
+              "responseId": "rjYv07X",
+              "submissionId": "rjYv07X",
+              "respondentId": "OOYDLp",
+              "formId": "m6lLVe",
+              "formName": "Lead generation form",
+              "createdAt": "2025-10-10T04:39:15.000Z",
+              "fields": [
+                {
+                  "key": "question_l6r6N6",
+                  "label": "First name",
+                  "type": "INPUT_TEXT",
+                  "value": "E"
+                },
+                {
+                  "key": "question_RDPDzP",
+                  "label": "Last name",
+                  "type": "INPUT_TEXT",
+                  "value": "W"
+                },
+                {
+                  "key": "question_pDLPXb",
+                  "label": "@Email",
+                  "type": "INPUT_TEXT",
+                  "value": "YOUR_EMAIL@gmail.com"
+                },
+                {
+                  "key": "question_19r2zW",
+                  "label": "Phone",
+                  "type": "INPUT_TEXT",
+                  "value": "9705202420"
+                },
+                {
+                  "key": "question_MEAdlX",
+                  "label": "City",
+                  "type": "INPUT_TEXT",
+                  "value": "Mesa"
+                },
+                {
+                  "key": "question_JO2kbd",
+                  "label": "State",
+                  "type": "INPUT_TEXT",
+                  "value": "AZ"
+                },
+                {
+                  "key": "question_g95NXd",
+                  "label": "Company",
+                  "type": "INPUT_TEXT",
+                  "value": "Stars"
+                },
+                {
+                  "key": "question_yJlqr4",
+                  "label": "Website URL",
+                  "type": "INPUT_TEXT",
+                  "value": "hello"
+                },
+                {
+                  "key": "question_X4eBd4",
+                  "label": "Message",
+                  "type": "TEXTAREA",
+                  "value": "E W Mesa Test"
+                },
+                {
+                  "key": "question_X4KvXj_6ca09c80-bea0-4b4c-a639-cde690884b01",
+                  "label": "videography",
+                  "type": "HIDDEN_FIELDS",
+                  "value": null
+                },
+                {
+                  "key": "question_9Qq5pp",
+                  "label": "Industry",
+                  "type": "DROPDOWN",
+                  "value": [
+                    "6dea4034-8d02-4343-89d4-8f48f426819b"
+                  ],
+                  "options": [
+                    {
+                      "id": "6dea4034-8d02-4343-89d4-8f48f426819b",
+                      "text": "Videography"
+                    },
+                    {
+                      "id": "8b1c62bf-42ea-44d5-9480-5c3cb5ce0d37",
+                      "text": "Gym/Fitness"
+                    },
+                    {
+                      "id": "fe459347-acfd-40c5-aa10-e6a43249a48e",
+                      "text": "Food"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "webhookUrl": "https://connorcareyai.app.n8n.cloud/webhook/intake/tally",
+          "executionMode": "production"
+        }
+      }
+    ]
+  }
+}
