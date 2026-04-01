@@ -1,0 +1,203 @@
+{
+  "name": "SBB-Analytics",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -832,
+        96
+      ],
+      "id": "d10241b8-a370-4e61-a804-ba1035f26ada",
+      "name": "Schedule Trigger",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = Date.now();\nconst breaches = [];\n\nfor (const row of items) {\n  const stage = row.json.stage || \"\";\n  const createdAt = row.json.createdAt ? Date.parse(row.json.createdAt) : null;\n  const respondedAt = row.json.respondedAt ? Date.parse(row.json.respondedAt) : null;\n\n  // SLA conditions:\n  // - Stage is New or Qualified\n  // - No respondedAt\n  // - CreatedAt older than 3 minutes\n  if ((stage === \"New\" || stage === \"Qualified\") &&\n      !respondedAt &&\n      createdAt && ((now - createdAt) > (3 * 60 * 1000))) {\n    breaches.push(row.json);\n  }\n}\n\nreturn breaches.map(b => ({ json: b }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        96
+      ],
+      "id": "4989a337-eecd-447b-a05b-f62be2507e41",
+      "name": "FN_filter_SLA_breaches",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU",
+          "mode": "list",
+          "cachedResultName": "Small Business Bundle",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CRM_Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBvQVa9Rui8-X4UJiAvc-Tp-QbVCtaVoXXei5MJz0vU/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -624,
+        96
+      ],
+      "id": "95bd677c-f493-407f-b393-32e00c4685e6",
+      "name": "GS_compare_rows",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fa027605-23d9-4ed9-91fd-6c0ac84e7e51",
+              "leftValue": "={{ $items().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        96
+      ],
+      "id": "46e2fd93-431a-4237-a5ec-3f84ad2b9478",
+      "name": "IF_breaches_exist",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C099953H9V5",
+          "mode": "list",
+          "cachedResultName": "all-leads"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d1322776-0b72-4a77-9404-3578aab9a830",
+      "name": "Send a message",
+      "webhookId": "97ba9dd6-9633-44ce-ad1f-ef1b6a445aff",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const lines = items.map(l => \n  `• ${l.json.firstName || 'Unknown'} (${l.json.email || l.json.phone}) – Stage: ${l.json.stage}, Created: ${l.json.createdAt}`\n);\nreturn [{ json: { text: `🚨 SLA Breach:\\n\\n${lines.join(\"\\n\")}` }}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "65bd40e3-742b-4cb4-a547-18f8b3efc88b",
+      "name": "FN_breach _bundled",
+      "retryOnFail": true
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "GS_compare_rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FN_filter_SLA_breaches": {
+      "main": [
+        [
+          {
+            "node": "IF_breaches_exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS_compare_rows": {
+      "main": [
+        [
+          {
+            "node": "FN_filter_SLA_breaches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_breaches_exist": {
+      "main": [
+        [
+          {
+            "node": "FN_breach _bundled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FN_breach _bundled": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "pinData": {}
+}

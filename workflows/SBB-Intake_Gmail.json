@@ -1,0 +1,183 @@
+{
+  "name": "SBB-Intake_Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://connorcareyai.app.n8n.cloud/webhook/normalize",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "=clientId ",
+              "value": "={{ $json.clientId }}"
+            },
+            {
+              "name": "channel",
+              "value": "={{ $json.channel }}"
+            },
+            {
+              "name": "source",
+              "value": "={{ $json.source }}"
+            },
+            {
+              "name": "firstName",
+              "value": "={{ $json.firstName }}"
+            },
+            {
+              "name": "lastName",
+              "value": "={{ $json.lastName }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.phone }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.message }}"
+            },
+            {
+              "name": "city",
+              "value": "={{ $json.city }}"
+            },
+            {
+              "name": "state",
+              "value": "={{ $json.state }}"
+            },
+            {
+              "name": "company",
+              "value": "={{ $json.company }}"
+            },
+            {
+              "name": "websiteUrl",
+              "value": "={{ $json.websiteUrl }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "={{$json}}",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "be35873e-3c11-46d7-9a31-a7eadf846cf0",
+      "name": "HTTP Request",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"clientId\": \"smithvideo\",                         \n  \"channel\": \"web\",\n  \"source\": \"tally\",\n  \"firstName\": \"={{$json.first_name}}\",\n  \"lastName\": \"={{$json.last_name}}\",\n  \"email\": \"={{$json.email}}\",\n  \"phone\": \"={{$json.phone}}\",\n  \"message\": \"={{$json.message}}\",\n  \"city\": \"={{$json.city}}\",\n  \"state\": \"={{$json.state}}\",\n  \"company\":\"={{$json.company}}\",\n  \"websiteUrl\":\"={{$json.websiteUrl}}\"\n}\n",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        0
+      ],
+      "id": "539701a1-8ec0-4da8-bc82-bdbb3e2075fa",
+      "name": "Extract Leads"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "49deb8a2-b691-41de-bda3-a2c16da1926f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 10,
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "Label_7301876999739858033"
+          ],
+          "q": "=label:Leads -label:Processed newer_than:2d"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8aa17ab3-434b-469e-9a95-2473937f26ec",
+      "name": "Get many messages",
+      "webhookId": "7078ee0b-6c22-4d91-820b-f079493a05c2",
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Extract Leads": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Extract Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "pinData": {}
+}
